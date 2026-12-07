@@ -81,11 +81,6 @@ android {
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
-        if (steakArm64Only) {
-            ndk {
-                abiFilters "arm64-v8a"
-            }
-        }
         manifestPlaceholders += [
             installPackagesPermission: isGooglePlay ? 'android.permission.INTERNET' : 'android.permission.REQUEST_INSTALL_PACKAGES'
         ]
@@ -129,8 +124,12 @@ android {
                 signingConfig signingConfigs.debug
             }
             ndk {
-                //noinspection ChromeOsAbiSupport
-                abiFilters "x86_64", "armeabi-v7a", "arm64-v8a"
+                // Keep the original release ABI set; the dedicated debug workflow
+                // relies on ABI splits and must not combine them with ndk.abiFilters.
+                if (!steakArm64Only) {
+                    //noinspection ChromeOsAbiSupport
+                    abiFilters "x86_64", "armeabi-v7a", "arm64-v8a"
+                }
                 debugSymbolLevel 'FULL'
             }
         }
