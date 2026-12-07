@@ -29,6 +29,8 @@ if (localPropertiesFile.exists()) {
 }
 
 boolean hasKeyStore = false
+// Restrict only the dedicated Steak debug workflow to ARM64.
+def steakArm64Only = System.getenv('STEAK_ARM64_ONLY') == 'true'
 
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('key.properties')
@@ -79,6 +81,11 @@ android {
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
+        if (steakArm64Only) {
+            ndk {
+                abiFilters "arm64-v8a"
+            }
+        }
         manifestPlaceholders += [
             installPackagesPermission: isGooglePlay ? 'android.permission.INTERNET' : 'android.permission.REQUEST_INSTALL_PACKAGES'
         ]
@@ -93,9 +100,13 @@ android {
             enable !gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") }
             reset()
             //noinspection ChromeOsAbiSupport
-            include "x86_64", "armeabi-v7a", "arm64-v8a"
+            if (steakArm64Only) {
+                include "arm64-v8a"
+            } else {
+                include "x86_64", "armeabi-v7a", "arm64-v8a"
+            }
 
-            universalApk true
+            universalApk !steakArm64Only
         }
     }
 
