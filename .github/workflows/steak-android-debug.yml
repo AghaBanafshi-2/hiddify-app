@@ -2,6 +2,10 @@ name: Steak Android Debug
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/steak-android-debug.yml'
+      - 'android/app/build.gradle'
 
 permissions:
   contents: read
