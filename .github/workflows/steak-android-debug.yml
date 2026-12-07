@@ -1,8 +1,9 @@
 name: Steak Android Debug
 
 on:
-  workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - '.github/workflows/steak-android-debug.yml'
       - 'android/app/build.gradle'
@@ -12,12 +13,12 @@ permissions:
 
 concurrency:
   group: steak-android-debug-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     name: Build Steak Debug (arm64-v8a)
-    # Manual runs must use main so fixes are not skipped by selecting an old tag.
+    # Build only from main; old release tags must never bypass current fixes.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
