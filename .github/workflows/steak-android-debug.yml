@@ -38,6 +38,16 @@ jobs:
         with:
           packages: platform-tools
 
+      # Cache the exact NDK version pinned by android/app/build.gradle.
+      # Gradle can reuse this installation on later runs instead of downloading it again.
+      - name: Cache Android NDK
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.ANDROID_SDK_ROOT }}/ndk/28.2.13676358
+          key: steak-ndk-${{ runner.os }}-28.2.13676358
+          restore-keys: |
+            steak-ndk-${{ runner.os }}-28.2.13676358-
+
       - name: Prepare Flutter and Android dependencies
         uses: ./.github/actions/setup-flutter
         with:
