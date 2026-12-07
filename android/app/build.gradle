@@ -144,9 +144,16 @@ android {
 
     packaging {
         jniLibs {
-            // store native libs (mainly the Go core) compressed in the APK; Android extracts them
-            // at install. Much smaller download, slightly larger installed size and install time.
+            // Store native libs compressed in the APK; Android extracts them at install.
             useLegacyPackaging = true
+            // The dedicated Steak debug build must not package libraries for other ABIs.
+            if (steakArm64Only) {
+                excludes += [
+                    "lib/armeabi-v7a/**",
+                    "lib/x86/**",
+                    "lib/x86_64/**"
+                ]
+            }
         }
     }
 
