@@ -85,6 +85,12 @@ android {
             installPackagesPermission: isGooglePlay ? 'android.permission.INTERNET' : 'android.permission.REQUEST_INSTALL_PACKAGES'
         ]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // The dedicated Steak debug build uses one ABI directly, without ABI splits.
+        if (steakArm64Only) {
+            ndk {
+                abiFilters "arm64-v8a"
+            }
+        }
     }
 
     splits {
@@ -92,7 +98,7 @@ android {
             // An app bundle is split by Google Play itself; with ABI splits on, AGP 9's optimized
             // resource shrinking leaves one shrunk-resources file per APK and bundleRelease fails
             // (issuetracker.google.com/402800800).
-            enable !gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") }
+            enable !steakArm64Only && !gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") }
             reset()
             //noinspection ChromeOsAbiSupport
             if (steakArm64Only) {
@@ -123,14 +129,13 @@ android {
             } else {
                 signingConfig signingConfigs.debug
             }
-            ndk {
-                // Keep the original release ABI set; the dedicated debug workflow
-                // relies on ABI splits and must not combine them with ndk.abiFilters.
-                if (!steakArm64Only) {
+            // Do not configure release ABI filters for the dedicated ARM64 debug build.
+            if (!steakArm64Only) {
+                ndk {
                     //noinspection ChromeOsAbiSupport
                     abiFilters "x86_64", "armeabi-v7a", "arm64-v8a"
+                    debugSymbolLevel 'FULL'
                 }
-                debugSymbolLevel 'FULL'
             }
         }
     }
